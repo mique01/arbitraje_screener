@@ -1,0 +1,193 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#07131d">
+  <meta name="description" content="Monitor de arbitraje CI/T+1 para BYMA con cotizaciones IOL en tiempo real y paper trading conservador.">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%2307131d'/%3E%3Cpath d='M8 23V14h6v9zm10 0V7h6v16z' fill='%2321c7d9'/%3E%3C/svg%3E">
+  <title>BYMA Arbitrage Monitor</title>
+  <link rel="stylesheet" href="/static/styles.css">
+</head>
+<body>
+  <a class="skip-link" href="#mainContent">Saltar al contenido</a>
+  <div class="app-shell">
+    <aside id="navigationRail" class="rail" aria-label="Navegación principal">
+      <a class="brand" href="#view-screener" aria-label="BYMA Arbitrage Monitor">
+        <span class="brand-mark" aria-hidden="true"><span></span><span></span></span>
+        <span class="brand-copy"><strong>BYMA</strong><small>Arbitrage Monitor</small></span>
+      </a>
+      <nav id="navigation">
+        <button class="nav-item is-active" data-view="screener" aria-label="Screener">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16M4 12h16M4 19h16M8 3v4M15 10v4M11 17v4"/></svg>
+          <span>Screener</span>
+        </button>
+        <button class="nav-item" data-view="opportunities" aria-label="Oportunidades">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 18 9 12l4 3 7-9M16 6h4v4"/></svg>
+          <span>Oportunidades</span>
+        </button>
+        <button class="nav-item" data-view="paper" aria-label="Paper trading">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4h14v16H5zM8 8h8M8 12h8M8 16h5"/></svg>
+          <span>Paper trading</span>
+        </button>
+        <button class="nav-item" data-view="statistics" aria-label="Estadísticas">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20V10h4v10M10 20V4h4v16M16 20v-7h4v7"/></svg>
+          <span>Estadísticas</span>
+        </button>
+        <button class="nav-item" data-view="watchlists" aria-label="Watchlists">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5h14v14H5zM8 9h8M8 13h8M8 17h5"/></svg>
+          <span>Watchlists</span>
+        </button>
+        <button class="nav-item" data-view="settings" aria-label="Configuración">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8ZM12 2v3M12 19v3M4.9 4.9 7 7M17 17l2.1 2.1M2 12h3M19 12h3M4.9 19.1 7 17M17 7l2.1-2.1"/></svg>
+          <span>Configuración</span>
+        </button>
+        <button class="nav-item" data-view="connection" aria-label="Conexión IOL">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 12a4 4 0 0 1 8 0M5 9a8 8 0 0 1 14 0M12 16v5M9 21h6"/></svg>
+          <span>Conexión IOL</span>
+        </button>
+      </nav>
+      <div class="rail-foot">
+        <span class="safety-dot"></span>
+        <span>Solo monitoreo<br>Sin órdenes reales</span>
+      </div>
+    </aside>
+
+    <main id="mainContent">
+      <header class="topbar">
+        <div class="market-title">
+          <button id="mobileMenu" class="icon-button mobile-only" aria-label="Abrir navegación" aria-controls="navigationRail" aria-expanded="false">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+          </button>
+          <div>
+            <h1 id="viewTitle">Screener CI / T+1</h1>
+            <p id="viewSubtitle">Vender CI al BID · Comprar T+1 al OFFER</p>
+          </div>
+        </div>
+        <div class="status-cluster">
+          <span id="sourceBadge" class="source-badge synthetic">SINTÉTICO</span>
+          <span class="connection-state"><span id="connectionDot" class="connection-dot"></span><span id="connectionLabel">Iniciando</span></span>
+          <span id="lastUpdate" class="last-update">Sin datos</span>
+        </div>
+      </header>
+
+      <section class="metric-strip" aria-label="Resumen de sesión">
+        <div><span>Instrumentos</span><strong id="metricInstruments">0</strong></div>
+        <div><span>Oportunidades activas</span><strong id="metricActive">0</strong></div>
+        <div><span>Operaciones simuladas</span><strong id="metricTrades">0</strong></div>
+        <div><span>PnL neto acumulado</span><strong id="metricPnl">$ 0,00</strong></div>
+        <div><span>Win rate</span><strong id="metricWinRate">0,00%</strong></div>
+        <div><span>Comisión / punta</span><strong id="metricFee">0,10%</strong></div>
+      </section>
+
+      <div id="notice" class="notice" role="status" aria-live="polite">Cargando estado de la fuente de datos…</div>
+
+      <section id="view-screener" class="view is-active">
+        <div class="toolbar">
+          <div class="filter-field">
+            <label class="sr-only" for="screenerFilter">Filtrar por ticker o estado</label>
+            <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6"/><path d="m16 16 4 4"/></svg>
+            <input id="screenerFilter" type="search" placeholder="Filtrar ticker o estado" autocomplete="off">
+          </div>
+          <label class="compact-control">Estado
+            <select id="profitFilter"><option value="all">Todos</option><option value="profitable">Rentables</option><option value="stale">Desactualizados</option></select>
+          </label>
+          <span id="sortSummary" class="table-hint">Orden: rentabilidad neta, mayor a menor</span>
+          <button id="refreshButton" class="button secondary">Actualizar</button>
+        </div>
+        <p class="mobile-table-hint">Cada fila muestra retorno, antigüedad y estado. Deslizá la tabla para ver el detalle completo.</p>
+        <div class="table-frame">
+          <table id="screenerTable">
+            <thead><tr>
+              <th scope="col" data-key="ticker" tabindex="0" aria-sort="none">Ticker</th>
+              <th scope="col" data-key="bid_ci" tabindex="0" aria-sort="none">BID CI</th>
+              <th scope="col" data-key="bid_ci_size" tabindex="0" aria-sort="none">Cant. BID</th>
+              <th scope="col" data-key="offer_t1" tabindex="0" aria-sort="none">OFFER T+1</th>
+              <th scope="col" data-key="offer_t1_size" tabindex="0" aria-sort="none">Cant. OFFER</th>
+              <th scope="col" data-key="gross_spread_pct" tabindex="0" aria-sort="none">Spread bruto</th>
+              <th scope="col" data-key="total_costs" tabindex="0" aria-sort="none">Costos</th>
+              <th scope="col" data-key="net_return_pct" tabindex="0" aria-sort="descending">Ret. neta</th>
+              <th scope="col" data-key="quantity" tabindex="0" aria-sort="none">Cant. operable</th>
+              <th scope="col" data-key="operable_amount" tabindex="0" aria-sort="none">Monto</th>
+              <th scope="col" data-key="net_profit" tabindex="0" aria-sort="none">Ganancia potencial</th>
+              <th scope="col" data-key="quote_age_seconds" tabindex="0" aria-sort="none">Antigüedad</th>
+              <th scope="col" data-key="reason" tabindex="0" aria-sort="none">Estado</th>
+            </tr></thead>
+            <tbody></tbody>
+          </table>
+          <div id="screenerEmpty" class="empty-state" hidden>
+            <strong>Esperando ambas puntas</strong>
+            <span>El motor necesita BID CI y OFFER T+1 vigentes para evaluar cada instrumento.</span>
+          </div>
+        </div>
+      </section>
+
+      <section id="view-opportunities" class="view">
+        <div class="section-heading"><div><h2>Episodios de arbitraje</h2><p>Una oportunidad persistente cuenta como un solo episodio.</p></div><a class="button secondary" href="/api/export/opportunities.csv">Exportar CSV</a></div>
+        <div class="table-frame"><table id="opportunitiesTable"><thead><tr><th>Ticker</th><th>Estado</th><th>Aparición</th><th>Fin</th><th>Retorno inicial</th><th>Máximo</th><th>Ganancia máxima</th><th>Duración</th><th>Motivo</th><th>Fuente</th></tr></thead><tbody></tbody></table></div>
+      </section>
+
+      <section id="view-paper" class="view">
+        <div class="section-heading"><div><h2>Paper trading</h2><p>Resultados teóricos y operativos separados por escenario.</p></div><a class="button secondary" href="/api/export/trades.csv">Exportar CSV</a></div>
+        <div id="scenarioStrip" class="scenario-strip"></div>
+        <div class="table-frame"><table id="tradesTable"><thead><tr><th>Hora</th><th>Escenario</th><th>Modo</th><th>Ticker</th><th>Estado</th><th>Cantidad</th><th>Venta CI</th><th>Compra T+1</th><th>Costos</th><th>PnL neto</th><th>Retorno</th><th>Motivo</th></tr></thead><tbody></tbody></table></div>
+      </section>
+
+      <section id="view-statistics" class="view">
+        <div class="section-heading"><div><h2>Evidencia acumulada</h2><p>Las series sintéticas y reales se identifican en cada registro.</p></div></div>
+        <div class="analytics-grid">
+          <article class="chart-panel wide"><header><h3>Curva de PnL</h3><span id="pnlCaption">Sin operaciones</span></header><svg id="pnlChart" viewBox="0 0 800 260" role="img" aria-label="Curva de PnL acumulado"></svg></article>
+          <article class="chart-panel"><header><h3>Rentabilidad por ticker</h3></header><div id="tickerRanking" class="ranking"></div></article>
+          <article class="stat-ledger"><div><span>Oportunidades</span><strong id="statOpportunities">0</strong></div><div><span>Ejecutabilidad</span><strong id="statExecution">0%</strong></div><div><span>Comisiones</span><strong id="statCosts">$ 0</strong></div><div><span>Win rate</span><strong id="statWin">0%</strong></div></article>
+        </div>
+      </section>
+
+      <section id="view-watchlists" class="view">
+        <div class="section-heading"><div><h2>Watchlists</h2><p>Listas persistentes. Un ticker duplicado se consolida automáticamente.</p></div><button id="newWatchlist" class="button primary">Nueva lista</button></div>
+        <div class="split-layout">
+          <div id="watchlistList" class="list-panel"></div>
+          <form id="watchlistForm" class="form-panel">
+            <input id="watchlistId" type="hidden">
+            <div class="form-head"><h3 id="watchlistFormTitle">Editar lista</h3><label class="switch"><input id="watchlistEnabled" type="checkbox" checked><span></span>Monitorear</label></div>
+            <label>Nombre<input id="watchlistName" required maxlength="80"></label>
+            <label>Tickers <textarea id="watchlistTickers" rows="10" placeholder="AL30&#10;GD30&#10;GGAL"></textarea><small>Separá por línea, coma o punto y coma.</small></label>
+            <div class="inline-fields"><label>Tipo<select id="watchlistType"><option>BONO</option><option>ACCION</option><option>CEDEAR</option><option>LETRA</option><option>ON</option><option>UNKNOWN</option></select></label><label>Factor de precio<input id="watchlistFactor" type="number" min="0.0001" step="0.01" value="0.01"></label><label>Tenencia inicial<input id="watchlistHoldings" type="number" min="0" step="1" value="100000"></label></div>
+            <div class="form-actions"><button type="button" id="deleteWatchlist" class="button danger">Eliminar</button><button type="submit" class="button primary">Guardar lista</button></div>
+          </form>
+        </div>
+      </section>
+
+      <section id="view-settings" class="view">
+        <div class="section-heading"><div><h2>Supuestos de simulación</h2><p>Los cambios se aplican sin reiniciar y cada trade conserva su propia copia.</p></div></div>
+        <form id="settingsForm" class="settings-grid">
+          <fieldset><legend>Costos</legend><label>Comisión compra (%)<input name="buy_commission_pct" type="number" step="0.001" min="0"></label><label>Comisión venta (%)<input name="sell_commission_pct" type="number" step="0.001" min="0"></label><label class="check-row"><input name="effective_fee_mode" type="checkbox">La comisión ya incluye IVA y derechos</label><label>IVA sobre comisión (%)<input name="vat_pct" type="number" step="0.1" min="0"></label><label>Derechos de mercado (%)<input name="market_rights_pct" type="number" step="0.001" min="0"></label><label>Comisión mínima por orden ($)<input name="minimum_commission" type="number" step="0.01" min="0"></label></fieldset>
+          <fieldset><legend>Capital y filtros</legend><label>Capital simulado ($)<input name="capital" type="number" step="1000" min="0"></label><label>Monto máximo por operación ($)<input name="max_trade_amount" type="number" step="1000" min="0"></label><label>Rentabilidad neta mínima (%)<input name="min_net_return_pct" type="number" step="0.01"></label><label>Ganancia mínima ($)<input name="min_profit_ars" type="number" step="1"></label><label>Liquidez visible utilizable (%)<input name="visible_liquidity_pct" type="number" step="1" min="1" max="100"></label></fieldset>
+          <fieldset><legend>Calidad de ejecución</legend><label>Antigüedad máxima (s)<input name="max_quote_age_seconds" type="number" step="1" min="1"></label><label>Diferencia temporal máxima (s)<input name="max_timestamp_gap_seconds" type="number" step="1" min="0"></label><label>Latencia base (ms)<input name="latency_ms" type="number" step="50" min="0"></label><label>Slippage (bps)<input name="slippage_bps" type="number" step="1" min="0"></label><div class="time-row"><label>Desde<input name="monitor_start" type="time"></label><label>Hasta<input name="monitor_end" type="time"></label></div></fieldset>
+          <div class="settings-actions"><span id="settingsStatus" role="status" aria-live="polite"></span><button class="button primary" type="submit">Aplicar configuración</button></div>
+        </form>
+      </section>
+
+      <section id="view-connection" class="view">
+        <div class="connection-layout">
+          <div class="connection-copy">
+            <h2>Conexión en tiempo real con IOL</h2>
+            <p>El backend obtiene un token OAuth y se conecta al WebSocket oficial de market data. Recibe mejor BID/OFFER y cantidad disponible para CI y T+1.</p>
+            <dl><div><dt>Endpoint</dt><dd>stream-marketdata.invertironline.com</dd></div><div><dt>Heartbeat</dt><dd>15 segundos</dd></div><div><dt>Capacidad</dt><dd>25 tickers por conexión al comparar ambos plazos</dd></div><div><dt>Seguridad</dt><dd>Credenciales solo en memoria</dd></div></dl>
+          </div>
+          <form id="iolForm" class="login-panel" autocomplete="off">
+            <div class="login-state"><span id="iolStateDot" class="connection-dot"></span><strong id="iolStateText">Desconectado</strong></div>
+            <label>Usuario IOL<input id="iolUsername" name="username" required autocomplete="username"></label>
+            <label>Contraseña IOL<input id="iolPassword" name="password" type="password" required autocomplete="current-password"></label>
+            <p class="security-note">No se guarda en la base de datos ni se envía al navegador después de conectar.</p>
+            <button class="button primary full" type="submit">Conectar en vivo</button>
+            <button id="disconnectIol" class="button secondary full" type="button">Volver a datos sintéticos</button>
+            <p id="iolMessage" class="form-message" role="status" aria-live="polite"></p>
+          </form>
+        </div>
+      </section>
+    </main>
+  </div>
+  <button id="navBackdrop" class="nav-backdrop" aria-label="Cerrar navegación" hidden></button>
+  <script src="/static/app.js" defer></script>
+</body>
+</html>

@@ -1,0 +1,17 @@
+.env
+.env.local
+panel_arbitraje.db
+__pycache__/
+*.pyc
+.deps_smoke/
+.render_smoke/
+.pytest_cache/
+.mypy_cache/
+.coverage
+htmlcov/
+data/
+*.db
+*.db-shm
+*.db-wal
+.impeccable/review/
+.impeccable/mocks/

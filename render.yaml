@@ -1,0 +1,32 @@
+services:
+  - type: web
+    name: byma-arbitrage-monitor
+    runtime: python
+    plan: starter
+    buildCommand: pip install --no-cache-dir -r requirements.txt
+    startCommand: uvicorn monitor.api:app --host 0.0.0.0 --port $PORT
+    healthCheckPath: /health
+    autoDeployTrigger: commit
+    disk:
+      name: byma-monitor-data
+      mountPath: /var/data
+      sizeGB: 1
+    envVars:
+      - key: APP_ENV
+        value: production
+      - key: DATABASE_PATH
+        value: /var/data/byma_monitor.db
+      - key: APP_USERNAME
+        value: admin
+      - key: APP_PASSWORD
+        sync: false
+      - key: IOL_USERNAME
+        sync: false
+      - key: IOL_PASSWORD
+        sync: false
+      - key: IOL_BASE_URL
+        value: https://api.iolinversiones.com
+      - key: IOL_WS_URL
+        value: wss://stream-marketdata.invertironline.com
+      - key: ENGINE_POLL_SECONDS
+        value: 5

@@ -1,0 +1,26 @@
+{
+  "schema": 1,
+  "product": "BYMA Arbitrage Monitor",
+  "mode": "operate",
+  "platform": "web",
+  "surface": "dashboard",
+  "theme": {
+    "canvas": "#050b10",
+    "shell": "#07131d",
+    "surface": "#0b1821",
+    "text": "#e7f1f5",
+    "muted": "#8ba0aa",
+    "focus": "#21c7d9",
+    "profit": "#4bd28a",
+    "loss": "#ff6b6f",
+    "caution": "#f2b84b"
+  },
+  "principles": [
+    "provenance-and-freshness-first",
+    "dense-executable-economics",
+    "no-order-entry",
+    "synthetic-never-looks-live",
+    "keyboard-and-mobile-operable"
+  ],
+  "documentation": "DESIGN.md"
+}
